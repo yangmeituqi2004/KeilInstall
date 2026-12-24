@@ -1,7 +1,8 @@
-# Keil 装机助手 2.4
+# Keil 装机助手 2.4.0
 
 给同学装 Keil MDK 用的一体化工具：装 Keil、装 CH340 串口驱动、驱动装失败时给修复文件，
-三件事集中在一个窗口里。界面是 PySide6 原生实现，不依赖 Web 运行时。
+三件事集中在一个窗口里。界面是 PySide6 原生实现，不依赖 Web 运行。不出意外的话是不会更新的了hhhh。
+嵌入式爱好者们，加油！
 
 ![概览](docs/home.png)
 
@@ -10,21 +11,7 @@
 到 [Releases](../../releases/latest) 下载 `Setup.exe`（约 1.9 GB，含全部安装包与工具资料），
 双击按向导安装即可，安装完会从开始菜单 / 桌面启动 KeilInstaller。
 
-也可以只下载绿色版 `KeilTool.exe`（约 44 MB），放到带有 `assets/` 资源的目录里运行。
-
-## 自行准备资源
-
-仓库已附带 `assets/` 下的 `CH340/`、`Tools/`、`Documents/`、`Packs/` 与图标（约 83 MB）。
-只有 `assets/Keil/` 里的两个 Keil 官方安装包（MDK524a.EXE 778 MB、c51v960a.exe 94 MB）
-因体积超过 GitHub 单文件 100 MB 上限未入库，请自行放入：
-
-```
-assets/Keil/
-  MDK524a.EXE                               # Keil MDK 官方安装包
-  c51v960a.exe                              # C51 编译器
-```
-
-或者直接从 [Releases](../../releases/latest) 下载 `Setup.exe`，里面已包含全部资源。
+直接从 [Releases](../../releases/latest) 下载 `Setup.exe`，里面已包含全部资源。
 
 程序只调用官方安装程序，不改注册表、不写系统服务，所有需要提权的操作都会弹 UAC 让你确认。
 开发时 `release/assets` 是指向项目 `assets/` 的目录联接（junction），改资源不用重新编译。
@@ -38,10 +25,6 @@ assets/Keil/
 
 字体是**楷体**（`KaiTi` / 华文楷体同族），`UI_FAMILIES` 按
 `楷体 → KaiTi → 华文楷体 → STKaiti → 华文细黑 → 黑体 → 雅黑` 顺序回落。
-楷体只有 Regular / Bold 两档，`_qt_weight()` 把中间值吸附到这两档，
-正文与标题都用 Bold（楷体常规笔画太细，小字号下发虚），只有故意压弱的元信息用 `W_DIM = 400`。
-字号五档 13 / 14 / 15 / 18 / 31，层级靠「字号 + 颜色」拉开而不是靠字重。
-数字与路径用 `Cascadia Mono`（等宽，版本号、大小、时间能对齐成列）。
 
 矢量图标全部由 `icon_data.py` 用 Python 几何生成（贝塞尔拟合圆弧，不再是手写 SVG 路径），
 28 个图标统一 24×24 画布、主体占 2.6~21.4、线宽按图标边长的 11% 自动算
