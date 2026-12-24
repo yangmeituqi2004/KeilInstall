@@ -14,21 +14,17 @@
 
 ## 自行准备资源
 
-仓库只放源码与设计稿，不收录第三方安装包与文档（体积大、许可各不相同）。
-按下面结构准备 `assets/`，再运行程序或自行打包：
+仓库已附带 `assets/` 下的 `CH340/`、`Tools/`、`Documents/`、`Packs/` 与图标（约 83 MB）。
+只有 `assets/Keil/` 里的两个 Keil 官方安装包（MDK524a.EXE 778 MB、c51v960a.exe 94 MB）
+因体积超过 GitHub 单文件 100 MB 上限未入库，请自行放入：
 
 ```
-assets/
-  app.ico                                   # 窗口图标
-  Keil/MDK524a.EXE                          # Keil MDK 官方安装包
-  Keil/c51v960a.exe                         # C51 编译器
-  CH340/SETUP.EXE                           # CH340 驱动
-  CH340/PL23XX_v200.exe                     # PL2303 驱动
-  CH340/安装失败解决办法/说明.txt + 各系统 .sys
-  Tools/                                    # 烧录与辅助工具（支持子目录）
-  Documents/                                # PDF / DOC / TXT 资料
-  Packs/                                    # 下载的 STM32 .pack（可留空）
+assets/Keil/
+  MDK524a.EXE                               # Keil MDK 官方安装包
+  c51v960a.exe                              # C51 编译器
 ```
+
+或者直接从 [Releases](../../releases/latest) 下载 `Setup.exe`，里面已包含全部资源。
 
 程序只调用官方安装程序，不改注册表、不写系统服务，所有需要提权的操作都会弹 UAC 让你确认。
 开发时 `release/assets` 是指向项目 `assets/` 的目录联接（junction），改资源不用重新编译。

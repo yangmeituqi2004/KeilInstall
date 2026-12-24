@@ -17,12 +17,14 @@ dist/
 release/Setup.exe
 release/KeilTool.exe
 
-# 体积大、含第三方安装包的资源目录（README 说明如何自行准备）
-assets/
+# 只排除体积过大的 Keil 官方安装包（778 MB + 94 MB），其余资源随源码提供
+/assets/Keil/
+/release/assets/
 legacy/*.exe
 
-# 网盘/传输临时文件与 NSIS 调试残留
+# 网盘/传输临时文件、运行配置与 NSIS 调试残留
 *.part
 *.uploading.cfg
+*.ini
 Thumbs.db
 desktop.ini

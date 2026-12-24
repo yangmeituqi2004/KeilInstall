@@ -1,0 +1,3 @@
+[2024-12-30 14:26:Program Success:35FF67063447313044190357 D:\YANG\Desktop\╫ля╖╟Ф\5_LCD1602отй╬фа\5_1_LCD1602отй╬фа\5_1_LCD1602отй╬фаV1.0\Project\Objects\Project.hex
+[2024-12-30 14:27:Program Success:35FF67063447313044190357 D:\YANG\Desktop\╫ля╖╟Ф\5_LCD1602отй╬фа\5_2_LCD1602отй╬фа_╬ьуС╪Эел\5_2_LCD1602отй╬фа_╬ьуС╪ЭелV2.0\Project\Objects\Project.hex
+[2024-12-30 14:29:Program Success:35FF67063447313044190357 D:\YANG\Desktop\╫ля╖╟Ф\6_╬ьуС╪Эел\6_2_╬ьуС╪Эел_SPIотй╬фа\6_2_╬ьуС╪Эел_SPIотй╬фаV1.0\Project\Objects\Project.hex
