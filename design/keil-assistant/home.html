@@ -1,0 +1,305 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-states" content="default:未安装, installing:安装中, done:已就绪">
+<title>概览 · Keil 装机助手</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* 环境状态表 */
+  .env-name { display: flex; align-items: center; gap: 9px; }
+  .env-name .ico {
+    width: 26px; height: 26px; flex: none;
+    display: grid; place-items: center;
+    border-radius: var(--r-6);
+    background: var(--surface-3);
+    color: var(--muted);
+  }
+  .env-name .ico .icon { width: 15px; height: 15px; }
+  .env-name b { font-weight: 600; font-size: var(--t-12); }
+  .env-name span { display: block; font-size: var(--t-11); color: var(--faint); font-weight: 400; line-height: 1.4; }
+  .env-ver { color: var(--muted); font-family: var(--mono); font-size: var(--t-11); }
+  .env-act { text-align: right; white-space: nowrap; }
+  .tbl td.env-act .btn { height: 26px; font-size: var(--t-11); }
+
+  tr.is-todo .env-name .ico { background: var(--primary-soft); color: var(--primary); }
+
+  /* 步骤 */
+  .steps { padding: 6px 16px 12px; }
+  .step {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .step:last-child { border-bottom: 0; }
+  .step-n {
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line-2);
+    font-size: var(--t-11); font-weight: 600;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .step.is-now .step-n { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .step.is-done .step-n { background: var(--ok-soft); border-color: #bfe4d6; color: var(--ok); }
+  .step b { font-size: var(--t-12); font-weight: 600; }
+  .step p { font-size: var(--t-11); color: var(--muted); margin-top: 2px; }
+  .step p .mono { color: var(--faint); }
+
+  /* 右栏 */
+
+  .log-mini { padding: 8px 16px 12px; display: grid; gap: 7px; }
+  .log-mini li { display: grid; grid-template-columns: 58px minmax(0,1fr); gap: 8px; font-size: var(--t-11); }
+  .log-mini time { color: var(--faint); font-family: var(--mono); font-size: var(--t-11); line-height: 1.6; }
+  .log-mini span { color: var(--muted); }
+  .log-mini .hl { color: var(--text); }
+
+  /* 状态样式 */
+  .st-installing { display: none; }
+  .st-done { display: none; }
+  [data-state="installing"] .st-default,
+  [data-state="done"] .st-default { display: none; }
+  [data-state="installing"] .st-installing { display: block; }
+  [data-state="done"] .st-done { display: block; }
+
+  /* 安装中横幅 */
+  .banner {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid #c9d8ff;
+    border-radius: var(--r-10);
+    background: var(--primary-soft);
+  }
+  .banner .bar {
+    flex: 1; height: 5px; border-radius: 3px; background: #cddcff; overflow: hidden;
+  }
+  .banner .bar i { display: block; height: 100%; width: 42%; border-radius: 3px; background: var(--primary); }
+  .banner b { font-size: var(--t-12); }
+  .banner span { font-size: var(--t-11); color: var(--primary-ink); }
+  .banner .mono { font-size: var(--t-11); color: var(--primary-ink); }
+
+  /* 已就绪横幅 */
+  .ok-banner {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px;
+    border: 1px solid #bfe4d6;
+    border-radius: var(--r-10);
+    background: var(--ok-soft);
+  }
+  .ok-banner .icon { color: var(--ok); }
+  .ok-banner b { font-size: var(--t-12); color: var(--ok); }
+  .ok-banner span { font-size: var(--t-11); color: #3f6f5f; }
+</style>
+</head>
+<body>
+<c-app-shell active="home">
+  <div class="ph">
+    <div>
+      <h1>概览</h1>
+      <p>本机 ARM 开发环境准备情况 · 上次检测 17:48:12，共 3 项待处理</p>
+    </div>
+    <div class="ph-actions">
+      <button class="btn">
+        <svg class="icon icon--14"><use href="icons.svg#i-refresh"/></svg>重新检测
+      </button>
+      <button class="btn btn--primary">
+        <svg class="icon icon--14"><use href="icons.svg#i-play"/></svg>一键安装全部
+      </button>
+    </div>
+  </div>
+
+  <div class="st-installing" style="margin-top:16px">
+    <div class="banner">
+      <span class="dot dot--busy"></span>
+      <b>正在安装 Keil MDK 5.24a</b>
+      <div class="bar"><i></i></div>
+      <span class="mono">42%</span>
+      <button class="btn btn--sm">在日志中查看</button>
+    </div>
+  </div>
+
+  <div class="st-done" style="margin-top:16px">
+    <div class="ok-banner">
+      <svg class="icon icon--18"><use href="icons.svg#i-check"/></svg>
+      <b>环境已就绪</b>
+      <span>Keil MDK 5.24a 与 CH340 驱动均已安装，串口 COM4 可正常识别开发板。</span>
+      <a class="btn btn--sm" href="driver.html" style="margin-left:auto">验证串口</a>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="col">
+
+      <section class="card">
+        <div class="card-head">
+          <h2>环境状态</h2>
+          <span class="card-hint">读取注册表与设备管理器</span>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:46%">组件</th>
+              <th style="width:16%">版本</th>
+              <th style="width:18%">状态</th>
+              <th style="width:20%"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="is-todo">
+              <td>
+                <div class="env-name">
+                  <span class="ico"><svg class="icon"><use href="icons.svg#i-shield"/></svg></span>
+                  <div><b>Keil MDK</b><span>编译器与 µVision IDE</span></div>
+                </div>
+              </td>
+              <td class="env-ver">—</td>
+              <td>
+                <span class="st-default"><span class="tag tag--warn"><span class="dot dot--warn"></span>未安装</span></span>
+                <span class="st-installing"><span class="tag tag--busy"><span class="dot dot--busy"></span>安装中</span></span>
+                <span class="st-done"><span class="tag tag--ok"><span class="dot dot--ok"></span>已安装</span></span>
+              </td>
+              <td class="env-act"><button class="btn btn--sm btn--primary">安装</button></td>
+            </tr>
+            <tr class="is-todo">
+              <td>
+                <div class="env-name">
+                  <span class="ico"><svg class="icon"><use href="icons.svg#i-usb"/></svg></span>
+                  <div><b>CH340 串口驱动</b><span>开发板 USB 转串口</span></div>
+                </div>
+              </td>
+              <td class="env-ver">—</td>
+              <td><span class="tag tag--warn"><span class="dot dot--warn"></span>未安装</span></td>
+              <td class="env-act"><button class="btn btn--sm">安装</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="env-name">
+                  <span class="ico"><svg class="icon"><use href="icons.svg#i-search"/></svg></span>
+                  <div><b>UV4.exe 索引</b><span>定位 µVision 可执行文件</span></div>
+                </div>
+              </td>
+              <td class="env-ver">1 处</td>
+              <td><span class="tag tag--ok"><span class="dot dot--ok"></span>已索引</span></td>
+              <td class="env-act"><button class="btn btn--sm btn--ghost">查看路径</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="env-name">
+                  <span class="ico"><svg class="icon"><use href="icons.svg#i-key"/></svg></span>
+                  <div><b>运行权限</b><span>安装程序需要管理员提权</span></div>
+                </div>
+              </td>
+              <td class="env-ver">—</td>
+              <td><span class="tag tag--ok"><span class="dot dot--ok"></span>管理员</span></td>
+              <td class="env-act"><button class="btn btn--sm btn--ghost">详情</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>推荐顺序</h2>
+          <span class="card-hint">按顺序完成可以少走弯路</span>
+        </div>
+        <div class="steps">
+          <div class="step is-now">
+            <span class="step-n">1</span>
+            <div>
+              <b>安装 Keil MDK 5.24a</b>
+              <p>官方安装包 <span class="mono">assets/Keil/MDK524a.EXE</span>，以管理员权限静默启动。</p>
+            </div>
+            <button class="btn btn--sm btn--primary">开始安装</button>
+          </div>
+          <div class="step">
+            <span class="step-n">2</span>
+            <div>
+              <b>安装 CH340 串口驱动</b>
+              <p>驱动签名兼容 Win7 及以上；<span class="mono">SETUP.EXE</span> 约 10 秒完成。</p>
+            </div>
+            <a class="btn btn--sm" href="driver.html">去安装</a>
+          </div>
+          <div class="step">
+            <span class="step-n">3</span>
+            <div>
+              <b>插入开发板验证串口</b>
+              <p>设备管理器出现 <span class="mono">USB-SERIAL CH340 (COMx)</span> 即成功；异常时打开修复方案。</p>
+            </div>
+            <a class="btn btn--sm btn--ghost" href="log.html">看日志</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="rail">
+      <section class="card">
+        <div class="card-head">
+          <h2>资源包</h2>
+          <span class="card-hint">校验通过</span>
+        </div>
+        <div class="pack-rows">
+          <div class="pack-row">
+            <svg class="icon icon--14"><use href="icons.svg#i-check"/></svg>
+            <div class="nm">MDK524a.EXE<span>Keil 官方安装包</span></div>
+            <span class="sz">815 MB</span>
+          </div>
+          <div class="pack-row">
+            <svg class="icon icon--14"><use href="icons.svg#i-check"/></svg>
+            <div class="nm">SETUP.EXE<span>CH340 驱动</span></div>
+            <span class="sz">235 KB</span>
+          </div>
+          <div class="pack-row">
+            <svg class="icon icon--14"><use href="icons.svg#i-check"/></svg>
+            <div class="nm">serenum.sys / serial.sys<span>安装失败修复文件</span></div>
+            <span class="sz">4 个</span>
+          </div>
+          <div class="pack-row">
+            <svg class="icon icon--14"><use href="icons.svg#i-check"/></svg>
+            <div class="nm">Tools 目录<span>附加工具，自行放置</span></div>
+            <span class="sz">空</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>最近活动</h2>
+          <a class="card-hint" href="log.html" style="color:var(--primary);font-weight:600">全部</a>
+        </div>
+        <ul class="log-mini">
+          <li><time>17:48:12</time><span class="hl">检测完成：未安装 Keil MDK，缺少 CH340 驱动</span></li>
+          <li><time>17:48:09</time><span>读取注册表 Keil\Products\MDK — 无记录</span></li>
+          <li><time>17:48:02</time><span>索引到 UV4.exe <span class="mono">E:\app\Keil\UV4</span></span></li>
+          <li><time>17:47:55</time><span>资源包校验通过，4 项文件完整</span></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>快捷入口</h2>
+        </div>
+        <div style="padding:8px;display:grid;gap:2px">
+          <a class="btn btn--ghost" href="driver.html" style="justify-content:flex-start;height:30px">
+            <svg class="icon icon--14"><use href="icons.svg#i-wrench"/></svg>驱动修复方案
+          </a>
+          <a class="btn btn--ghost" href="settings.html" style="justify-content:flex-start;height:30px">
+            <svg class="icon icon--14"><use href="icons.svg#i-folder"/></svg>打开资源目录
+          </a>
+          <a class="btn btn--ghost" href="log.html" style="justify-content:flex-start;height:30px">
+            <svg class="icon icon--14"><use href="icons.svg#i-doc"/></svg>导出运行日志
+          </a>
+        </div>
+      </section>
+    </aside>
+  </div>
+</c-app-shell>
+</body>
+</html>

@@ -1,0 +1,287 @@
+﻿<!-- 应用外壳：标题栏 + 侧栏 + 内容区 + 状态栏（Windows 窗口按钮由外壳绘制，右侧留空） -->
+<div class="app-shell" data-status="{{active | home}}">
+
+  <header class="tb">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="7.5" y="7.5" width="9" height="9" rx="2"/>
+          <path d="M10.5 4v3.5M13.5 4v3.5M10.5 16.5V20M13.5 16.5V20M4 10.5h3.5M4 13.5h3.5M16.5 10.5H20M16.5 13.5H20"/>
+        </svg>
+      </span>
+      <span class="brand-name">Keil 装机助手</span>
+      <span class="brand-ver mono">v2.4.0</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="sb" aria-label="主导航">
+      <p class="sb-label">工作台</p>
+      <a class="nv nv-home" href="home.html">
+        <svg class="icon icon--18"><use href="icons.svg#i-box"/></svg>概览
+      </a>
+      <a class="nv nv-keil" href="keil.html">
+        <svg class="icon icon--18"><use href="icons.svg#i-shield"/></svg>安装 Keil
+      </a>
+      <a class="nv nv-driver" href="driver.html">
+        <svg class="icon icon--18"><use href="icons.svg#i-usb"/></svg>驱动与修复
+      </a>
+      <a class="nv nv-log" href="log.html">
+        <svg class="icon icon--18"><use href="icons.svg#i-terminal"/></svg>运行日志
+      </a>
+
+      <p class="sb-label sb-label--gap">其他</p>
+      <a class="nv nv-tools" href="tools.html">
+        <svg class="icon icon--18"><use href="icons.svg#i-wrench"/></svg>其他工具
+      </a>
+      <a class="nv nv-settings" href="settings.html">
+        <svg class="icon icon--18"><use href="icons.svg#i-gear"/></svg>设置
+      </a>
+
+      <div class="sb-pack">
+        <div class="sb-pack-head">
+          <svg class="icon icon--14"><use href="icons.svg#i-folder"/></svg>资源包
+        </div>
+        <dl class="sb-pack-list">
+          <div><dt>MDK524a</dt><dd class="mono">815 MB</dd></div>
+          <div><dt>CH340 驱动</dt><dd class="mono">235 KB</dd></div>
+          <div><dt>修复文件</dt><dd class="mono">4 个</dd></div>
+        </dl>
+        <a class="sb-pack-link" href="settings.html">打开资源目录
+          <svg class="icon icon--14"><use href="icons.svg#i-chevron"/></svg>
+        </a>
+      </div>
+    </nav>
+
+    <main class="main" id="main"><slot></slot></main>
+  </div>
+
+  <footer class="stb">
+    <span class="stb-item">
+      <svg class="icon icon--14"><use href="icons.svg#i-folder"/></svg>
+      <span class="mono">assets/</span>
+    </span>
+    <span class="stb-sep"></span>
+    <span class="stb-item">
+      <svg class="icon icon--14"><use href="icons.svg#i-cpu"/></svg>Windows 11 23H2 · x64
+    </span>
+    <span class="stb-right">
+      <span class="stb-item"><span class="dot dot--ok"></span>管理员权限</span>
+      <span class="stb-sep"></span>
+      <span class="stb-item mono">UV4 索引 1 处</span>
+    </span>
+  </footer>
+</div>
+
+<style>
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* ---- 标题栏 ---- */
+  .app-shell .tb {
+    flex: none;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    padding: 0 138px 0 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .app-shell .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .app-shell .mark {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+    background: var(--primary);
+    color: #fff;
+  }
+  .app-shell .mark svg { width: 15px; height: 15px; }
+  .app-shell .brand-name {
+    font-size: var(--t-12);
+    font-weight: 600;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+  .app-shell .brand-ver {
+    font-size: var(--t-11);
+    color: var(--faint);
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface-2);
+    line-height: 1.4;
+  }
+
+  /* ---- 主体 ---- */
+  .app-shell .body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  .app-shell .sb {
+    flex: none;
+    width: 216px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 10px 12px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    overflow: auto;
+  }
+  .app-shell .sb-label {
+    padding: 0 10px;
+    margin: 0 0 4px;
+    font-size: var(--t-11);
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--faint);
+  }
+  .app-shell .sb-label--gap { margin-top: 16px; }
+
+  .app-shell .nv {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--r-6);
+    color: var(--muted);
+    font-size: var(--t-12);
+    font-weight: 500;
+    transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+  }
+  .app-shell .nv .icon { color: var(--faint); }
+  .app-shell .nv:hover { background: var(--surface-3); color: var(--text); }
+  .app-shell .nv:hover .icon { color: var(--muted); }
+
+  .app-shell[data-status="home"] .nv-home,
+  .app-shell[data-status="keil"] .nv-keil,
+  .app-shell[data-status="driver"] .nv-driver,
+  .app-shell[data-status="log"] .nv-log,
+  .app-shell[data-status="tools"] .nv-tools,
+  .app-shell[data-status="settings"] .nv-settings {
+    background: var(--primary-soft);
+    color: var(--primary-ink);
+    font-weight: 600;
+  }
+  .app-shell[data-status="home"] .nv-home .icon,
+  .app-shell[data-status="keil"] .nv-keil .icon,
+  .app-shell[data-status="driver"] .nv-driver .icon,
+  .app-shell[data-status="log"] .nv-log .icon,
+  .app-shell[data-status="tools"] .nv-tools .icon,
+  .app-shell[data-status="settings"] .nv-settings .icon { color: var(--primary); }
+  .app-shell[data-status="home"] .nv-home::before,
+  .app-shell[data-status="keil"] .nv-keil::before,
+  .app-shell[data-status="driver"] .nv-driver::before,
+  .app-shell[data-status="log"] .nv-log::before,
+  .app-shell[data-status="tools"] .nv-tools::before,
+  .app-shell[data-status="settings"] .nv-settings::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--primary);
+  }
+
+  /* ---- 侧栏资源包 ---- */
+  .app-shell .sb-pack {
+    margin-top: auto;
+    padding: 10px 10px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-8);
+    background: var(--surface-2);
+  }
+  .app-shell .sb-pack-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--t-11);
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .app-shell .sb-pack-head .icon { color: var(--faint); }
+  .app-shell .sb-pack-list { display: grid; gap: 4px; }
+  .app-shell .sb-pack-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--t-11);
+    color: var(--muted);
+  }
+  .app-shell .sb-pack-list dd { color: var(--faint); }
+  .app-shell .sb-pack-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 6px;
+    min-height: 24px;
+    padding: 3px 2px;
+    font-size: var(--t-11);
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .app-shell .sb-pack-link:hover { text-decoration: underline; }
+  .app-shell .sb-pack-link .icon { transform: rotate(0deg); }
+
+  /* ---- 内容区 ---- */
+  .app-shell .main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 18px 22px 22px;
+  }
+
+  /* ---- 状态栏 ---- */
+  .app-shell .stb {
+    flex: none;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    font-size: var(--t-11);
+    color: var(--muted);
+  }
+  .app-shell .stb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .app-shell .stb-item .icon { color: var(--faint); }
+  .app-shell .stb-sep {
+    width: 1px;
+    height: 11px;
+    background: var(--line-2);
+    flex: none;
+  }
+  .app-shell .stb-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+</style>

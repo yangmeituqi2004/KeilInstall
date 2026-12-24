@@ -1,0 +1,336 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-states" content="default:待安装, installing:安装中, done:已完成">
+<title>安装 Keil · Keil 装机助手</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* 安装包行 */
+  .pkg {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+  .pkg-ico {
+    width: 40px; height: 40px; flex: none;
+    display: grid; place-items: center;
+    border-radius: var(--r-10);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .pkg-ico .icon { width: 21px; height: 21px; }
+  .pkg-main { min-width: 0; flex: 1; }
+  .pkg-main b { font-size: var(--t-15); font-weight: 600; letter-spacing: -0.01em; }
+  .pkg-main p {
+    margin-top: 3px;
+    font-size: var(--t-11);
+    color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pkg-meta { display: flex; gap: 20px; flex: none; padding-left: 12px; }
+  .pkg-meta div { text-align: right; }
+  .pkg-meta dt { font-size: var(--t-11); color: var(--faint); }
+  .pkg-meta dd { font-size: var(--t-12); font-weight: 600; font-family: var(--mono); margin-top: 1px; }
+
+  /* 表单 */
+  .form { padding: 14px 16px 16px; display: grid; gap: 14px; }
+  .fld { display: grid; gap: 6px; }
+  .fld > label {
+    font-size: var(--t-11);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .fld .sub { font-size: var(--t-11); color: var(--faint); font-weight: 400; margin-left: 6px; }
+  .inp {
+    display: flex; align-items: center; gap: 8px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-6);
+    background: var(--surface);
+    font-size: var(--t-12);
+    font-family: var(--mono);
+    color: var(--text);
+    transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+  }
+  .inp:hover { border-color: #b9c6d8; }
+  .inp:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .inp .icon { color: var(--faint); }
+  .inp span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inp .btn { height: 24px; margin-right: -4px; }
+
+  .chk {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-8);
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+  }
+  .chk:hover { border-color: #c2cfe0; background: var(--surface); }
+  .chk .bx {
+    width: 15px; height: 15px; flex: none; margin-top: 2px;
+    border: 1.5px solid #a7b6c9; border-radius: 4px;
+    display: grid; place-items: center;
+    background: var(--surface);
+    color: transparent;
+  }
+  .chk.on .bx { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .chk .bx .icon { width: 10px; height: 10px; stroke-width: 3; }
+  .chk b { display: block; font-size: var(--t-12); font-weight: 600; }
+  .chk small { display: block; font-size: var(--t-11); color: var(--muted); margin-top: 1px; line-height: 1.45; }
+
+  .form-foot {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    border-radius: 0 0 var(--r-12) var(--r-12);
+  }
+  .form-foot .note { font-size: var(--t-11); color: var(--faint); margin-right: auto; }
+
+  /* 进度卡 */
+  .prog { padding: 14px 16px 16px; }
+  .prog-top { display: flex; align-items: baseline; gap: 8px; }
+  .prog-top b { font-size: var(--t-20); font-weight: 600; font-family: var(--mono); letter-spacing: -0.02em; }
+  .prog-top span { font-size: var(--t-11); color: var(--muted); }
+  .track {
+    height: 6px; border-radius: 3px;
+    background: var(--surface-3);
+    overflow: hidden;
+    margin: 10px 0 12px;
+  }
+  .track i { display: block; height: 100%; background: var(--primary); border-radius: 3px; transition: width var(--dur-3) var(--ease); }
+  .prog-meta { display: grid; gap: 7px; }
+  .prog-meta div { display: flex; justify-content: space-between; font-size: var(--t-11); }
+  .prog-meta dt { color: var(--muted); }
+  .prog-meta dd { font-family: var(--mono); color: var(--text); }
+
+  /* 步骤时间线 */
+  .tm { padding: 4px 16px 14px; }
+  .tm li {
+    position: relative;
+    padding: 9px 0 9px 22px;
+    font-size: var(--t-12);
+    color: var(--muted);
+  }
+  .tm li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 16px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--line-2);
+  }
+  .tm li::after {
+    content: "";
+    position: absolute;
+    left: 7px; top: 25px; bottom: -2px;
+    width: 1px; background: var(--line);
+  }
+  .tm li:last-child::after { display: none; }
+  .tm li.done { color: var(--text); }
+  .tm li.done::before { background: var(--ok); }
+  .tm li.now { color: var(--text); font-weight: 600; }
+  .tm li.now::before { background: var(--primary); box-shadow: 0 0 0 3px rgba(36,87,245,.16); }
+  .tm li span { display: block; font-size: var(--t-11); color: var(--faint); font-weight: 400; font-family: var(--mono); margin-top: 1px; }
+
+  /* 提示卡 */
+
+  /* 状态 */
+  .ks-default, .ks-installing, .ks-done { display: block; }
+  [data-state="default"] .ks-installing,
+  [data-state="default"] .ks-done,
+  [data-state="installing"] .ks-default,
+  [data-state="installing"] .ks-done,
+  [data-state="done"] .ks-default,
+  [data-state="done"] .ks-installing { display: none; }
+</style>
+</head>
+<body>
+<c-app-shell active="keil">
+  <div class="ph">
+    <div>
+      <h1>安装 Keil MDK</h1>
+      <p>内置 MDK524a.EXE · 官方安装包 815 MB · 安装约需 3–6 分钟</p>
+    </div>
+    <div class="ph-actions">
+      <a class="btn" href="home.html">
+        <svg class="icon icon--14"><use href="icons.svg#i-chevron"/></svg>返回概览
+      </a>
+      <a class="btn btn--ghost" href="log.html">运行日志</a>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="col">
+
+      <section class="card">
+        <div class="pkg">
+          <span class="pkg-ico"><svg class="icon"><use href="icons.svg#i-box"/></svg></span>
+          <div class="pkg-main">
+            <b>Keil MDK 5.24a</b>
+            <p class="mono">assets/Keil/MDK524a.EXE</p>
+          </div>
+          <dl class="pkg-meta">
+            <div><dt>大小</dt><dd>815 MB</dd></div>
+            <div><dt>签名</dt><dd>Keil</dd></div>
+            <div><dt>校验</dt><dd style="color:var(--ok)">通过</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>安装选项</h2>
+          <span class="card-hint">安装期间会请求一次管理员权限</span>
+        </div>
+        <div class="form">
+          <div class="fld">
+            <label for="path">安装目录<span class="sub">建议保持默认，路径不要含中文</span></label>
+            <div class="inp" id="path">
+              <svg class="icon icon--14"><use href="icons.svg#i-folder"/></svg>
+              <span>C:\Keil_v5</span>
+              <button class="btn btn--sm btn--ghost">更改</button>
+            </div>
+          </div>
+
+          <div class="fld">
+            <label>安装内容</label>
+            <div style="display:grid;gap:6px">
+              <div class="chk on">
+                <span class="bx"><svg class="icon"><use href="icons.svg#i-check"/></svg></span>
+                <div><b>µVision IDE 与 ARM 编译器</b><small>MDK Core，含 uVision4 编辑器与 ARMCC 编译器</small></div>
+              </div>
+              <div class="chk on">
+                <span class="bx"><svg class="icon"><use href="icons.svg#i-check"/></svg></span>
+                <div><b>器件支持包（Device Family Pack）</b><small>STM32F1 / F4 系列，约 42 MB，装完即可新建工程</small></div>
+              </div>
+              <div class="chk">
+                <span class="bx"><svg class="icon"><use href="icons.svg#i-check"/></svg></span>
+                <div><b>创建桌面快捷方式并加入 PATH</b><small>便于在命令行直接调用 UV4.exe</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-foot">
+          <span class="note">安装完成后会自动定位 UV4.exe 并写入索引</span>
+          <button class="btn btn--ghost">取消</button>
+          <button class="btn btn--primary">
+            <svg class="icon icon--14"><use href="icons.svg#i-play"/></svg>开始安装
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>安装结果</h2>
+          <span class="card-hint ks-default">尚未开始</span>
+          <span class="card-hint ks-installing" style="color:var(--primary)">进行中</span>
+          <span class="card-hint ks-done" style="color:var(--ok)">已完成</span>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:44%">检查项</th>
+              <th style="width:22%">预期</th>
+              <th style="width:34%">结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>注册表 <span class="mono" style="color:var(--faint)">Keil\Products\MDK</span></td>
+              <td style="color:var(--muted)">存在 Path 键</td>
+              <td>
+                <span class="ks-default" style="color:var(--faint)">—</span>
+                <span class="ks-installing" style="color:var(--muted)">等待安装结束</span>
+                <span class="ks-done"><span class="tag tag--ok"><span class="dot dot--ok"></span>已写入</span></span>
+              </td>
+            </tr>
+            <tr>
+              <td>可执行文件 <span class="mono" style="color:var(--faint)">UV4\UV4.exe</span></td>
+              <td style="color:var(--muted)">可读取版本号</td>
+              <td>
+                <span class="ks-default" style="color:var(--faint)">—</span>
+                <span class="ks-installing" style="color:var(--muted)">等待安装结束</span>
+                <span class="ks-done"><span class="tag tag--ok"><span class="dot dot--ok"></span>V5.24</span></span>
+              </td>
+            </tr>
+            <tr>
+              <td>器件支持包</td>
+              <td style="color:var(--muted)">≥ 1 个 DFP</td>
+              <td>
+                <span class="ks-default" style="color:var(--faint)">—</span>
+                <span class="ks-installing" style="color:var(--muted)">等待安装结束</span>
+                <span class="ks-done"><span class="tag tag--ok"><span class="dot dot--ok"></span>3 个</span></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <aside class="rail">
+      <section class="card">
+        <div class="card-head">
+          <h2>安装进度</h2>
+          <span class="card-hint ks-default">待开始</span>
+          <span class="card-hint ks-done" style="color:var(--ok)">完成</span>
+        </div>
+        <div class="prog">
+          <div class="prog-top">
+            <b class="ks-default">0%</b>
+            <b class="ks-installing" style="color:var(--primary)">42%</b>
+            <b class="ks-done" style="color:var(--ok)">100%</b>
+            <span class="ks-default">尚未开始安装</span>
+            <span class="ks-installing">正在解压 Core 组件</span>
+            <span class="ks-done">用时 4 分 12 秒</span>
+          </div>
+          <div class="track"><i class="ks-default" style="width:0"></i><i class="ks-installing" style="width:42%"></i><i class="ks-done" style="width:100%;background:var(--ok)"></i></div>
+          <dl class="prog-meta">
+            <div><dt>当前步骤</dt><dd class="ks-default">—</dd><dd class="ks-installing">2 / 5</dd><dd class="ks-done">5 / 5</dd></div>
+            <div><dt>已用时间</dt><dd class="ks-default">—</dd><dd class="ks-installing">01:48</dd><dd class="ks-done">04:12</dd></div>
+            <div><dt>剩余预计</dt><dd class="ks-default">—</dd><dd class="ks-installing">约 2 分</dd><dd class="ks-done">—</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>安装步骤</h2></div>
+        <ul class="tm">
+          <li class="done ks-done">解压安装包<span>MDK524a → 临时目录</span></li>
+          <li class="done ks-installing done">启动安装程序并提权<span>ShellExecuteEx · runas</span></li>
+          <li class="now ks-installing">安装 µVision 与编译器<span>约 2 分</span></li>
+          <li class="ks-default" style="color:var(--faint)">安装器件支持包<span>按需选择</span></li>
+          <li class="ks-default" style="color:var(--faint)">写入注册表与索引<span>自动</span></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>安装前提示</h2></div>
+        <ul class="tips">
+          <li>
+            <svg class="icon icon--14"><use href="icons.svg#i-info"/></svg>
+            <span>请先关闭正在运行的 µVision，否则安装程序会提示文件占用。</span>
+          </li>
+          <li>
+            <svg class="icon icon--14"><use href="icons.svg#i-shield"/></svg>
+            <span>本工具只调用官方安装程序，不修改其内部逻辑。</span>
+          </li>
+          <li>
+            <svg class="icon icon--14"><use href="icons.svg#i-drive"/></svg>
+            <span>安装目录需预留 2.6 GB 空间，建议放在非系统盘以外的固态硬盘。</span>
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</c-app-shell>
+</body>
+</html>

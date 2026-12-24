@@ -1,0 +1,318 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-states" content="default:未安装, installed:已安装, fix:使用修复方案">
+<title>驱动与修复 · Keil 装机助手</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .drv { display: flex; align-items: flex-start; gap: 14px; padding: 15px 16px; }
+  .drv-ico {
+    width: 40px; height: 40px; flex: none;
+    display: grid; place-items: center;
+    border-radius: var(--r-10);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .drv-ico .icon { width: 21px; height: 21px; }
+  .drv-main { flex: 1; min-width: 0; }
+  .drv-head { display: flex; align-items: center; gap: 8px; }
+  .drv-head b { font-size: var(--t-15); font-weight: 600; letter-spacing: -0.01em; }
+  .drv-main p { margin-top: 4px; font-size: var(--t-11); color: var(--muted); line-height: 1.6; }
+  .drv-main p .mono { color: var(--faint); }
+  .drv-act { display: flex; flex-direction: column; gap: 6px; flex: none; align-self: center; }
+  .drv-act .btn { width: 116px; }
+
+  /* 驱动设备表 */
+  .dev-name { display: flex; align-items: center; gap: 8px; }
+  .dev-name .mono { font-size: var(--t-11); color: var(--faint); }
+
+  /* 步骤条 */
+  .fixflow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 16px 16px;
+  }
+  .ff {
+    position: relative;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-8);
+    background: var(--surface-2);
+  }
+  .ff .n {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary-ink);
+    font-size: var(--t-11); font-weight: 700;
+    font-family: var(--mono);
+    margin-bottom: 7px;
+  }
+  .ff b { display: block; font-size: var(--t-12); font-weight: 600; }
+  .ff p { font-size: var(--t-11); color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .ff p .mono { color: var(--text); background: var(--surface-3); padding: 0 3px; border-radius: 3px; }
+
+  /* 系统标签 */
+  .systabs { display: flex; gap: 2px; padding: 10px 16px 0; }
+  .systab {
+    height: 28px; padding: 0 12px;
+    border-radius: var(--r-6) var(--r-6) 0 0;
+    font-size: var(--t-11); font-weight: 500;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-bottom: 0;
+    transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+  }
+  .systab:hover { background: var(--surface-2); color: var(--text); }
+  .systab.is-on {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: -1px;
+  }
+
+  .sysbody { padding: 0 16px 16px; }
+  .syspanel { display: none; }
+  .syspanel.is-on { display: block; }
+
+  .files {
+    border: 1px solid var(--line);
+    border-radius: 0 var(--r-8) var(--r-8) var(--r-8);
+    overflow: hidden;
+  }
+  .file-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    font-size: var(--t-12);
+    background: var(--surface);
+    transition: background var(--dur-1) var(--ease);
+  }
+  .file-row + .file-row { border-top: 1px solid var(--line); }
+  .file-row:hover { background: var(--surface-2); }
+  .file-row .icon { color: var(--faint); }
+  .file-row .mono { font-size: var(--t-11); color: var(--text); }
+  .file-row .desc { font-size: var(--t-11); color: var(--faint); flex: 1; }
+  .file-row .sz { font-family: var(--mono); font-size: var(--t-11); color: var(--muted); }
+
+  .sysnote {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: var(--r-8);
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-size: var(--t-11);
+    line-height: 1.55;
+  }
+  .sysnote .icon { flex: none; margin-top: 1px; }
+
+  /* 串口检测 */
+  .ports { padding: 4px 0 10px; }
+  .port {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 16px;
+    font-size: var(--t-12);
+  }
+  .port + .port { border-top: 1px solid var(--surface-3); }
+  .port .mono { font-weight: 600; }
+  .port .meta { flex: 1; min-width: 0; font-size: var(--t-11); color: var(--faint); }
+  .port .btn { height: 24px; }
+
+  /* 状态 */
+  [data-state="installed"] .st-todo,
+  [data-state="fix"] .st-todo { display: none; }
+  .st-ok, .st-fix { display: none; }
+  [data-state="installed"] .st-ok { display: inline-flex; }
+  [data-state="fix"] .st-fix { display: inline-flex; }
+</style>
+</head>
+<body>
+<c-app-shell active="driver">
+  <div class="ph">
+    <div>
+      <h1>驱动与修复</h1>
+      <p>CH340 USB 转串口驱动 · 兼容 Win7 / Win10 / Win11 · 附安装失败处理方案</p>
+    </div>
+    <div class="ph-actions">
+      <button class="btn">
+        <svg class="icon icon--14"><use href="icons.svg#i-refresh"/></svg>重新扫描串口
+      </button>
+      <a class="btn btn--ghost" href="log.html">运行日志</a>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="col">
+
+      <section class="card">
+        <div class="drv">
+          <span class="drv-ico"><svg class="icon"><use href="icons.svg#i-usb"/></svg></span>
+          <div class="drv-main">
+            <div class="drv-head">
+              <b>CH340 串口驱动</b>
+              <span class="tag tag--warn st-todo"><span class="dot dot--warn"></span>未安装</span>
+              <span class="tag tag--ok st-ok"><span class="dot dot--ok"></span>已安装</span>
+              <span class="tag tag--busy st-fix"><span class="dot dot--busy"></span>需手动修复</span>
+            </div>
+            <p>官方 <span class="mono">SETUP.EXE</span> 235 KB · 支持 CH340 / CH341 / CH9102 芯片，安装后需重新插拔开发板。</p>
+          </div>
+          <div class="drv-act">
+            <button class="btn btn--primary">
+              <svg class="icon icon--14"><use href="icons.svg#i-play"/></svg>安装驱动
+            </button>
+            <button class="btn btn--sm">在资源管理器中打开</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>串口设备</h2>
+          <span class="card-hint">来自设备管理器 · 每 5 秒刷新</span>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:24%">端口</th>
+              <th style="width:38%">设备</th>
+              <th style="width:20%">状态</th>
+              <th style="width:18%"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="port-n"><span class="mono" style="font-weight:600">COM4</span></td>
+              <td>USB-SERIAL CH340 <span class="mono" style="color:var(--faint)">(1A86:7523)</span></td>
+              <td><span class="tag tag--ok"><span class="dot dot--ok"></span>正常</span></td>
+              <td style="text-align:right"><button class="btn btn--sm btn--ghost">测速</button></td>
+            </tr>
+            <tr>
+              <td class="port-n"><span class="mono" style="font-weight:600">COM1</span></td>
+              <td>通信端口 (COM1) <span class="mono" style="color:var(--faint)">主板内置</span></td>
+              <td><span class="tag tag--idle"><span class="dot dot--idle"></span>未使用</span></td>
+              <td style="text-align:right"><button class="btn btn--sm btn--ghost">详情</button></td>
+            </tr>
+            <tr>
+              <td class="port-n"><span class="mono" style="color:var(--danger);font-weight:600">未知</span></td>
+              <td>USB2.0-Serial <span class="mono" style="color:var(--faint)">驱动未安装</span></td>
+              <td><span class="tag tag--warn"><span class="dot dot--warn"></span>缺少驱动</span></td>
+              <td style="text-align:right"><button class="btn btn--sm">装驱动</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>安装失败修复方案</h2>
+          <span class="card-hint">提示「预安装成功」但串口不可用时使用</span>
+        </div>
+        <div class="fixflow">
+          <div class="ff">
+            <span class="n">1</span>
+            <b>确认系统版本</b>
+            <p>右键「此电脑」→ 属性，查看系统类型（32 位 / 64 位）。</p>
+          </div>
+          <div class="ff">
+            <span class="n">2</span>
+            <b>复制到驱动目录</b>
+            <p>把 <span class="mono">serenum.sys</span> 与 <span class="mono">serial.sys</span> 复制到 System32\drivers。</p>
+          </div>
+          <div class="ff">
+            <span class="n">3</span>
+            <b>替换并重新插拔</b>
+            <p>提示无法替换时先删除原文件，再复制，然后重新插拔开发板。</p>
+          </div>
+        </div>
+
+        <div class="systabs" role="tablist">
+          <button class="systab is-on" role="tab">Win8 / 10 / 11 · 64 位</button>
+          <button class="systab" role="tab">Win7 · 64 位</button>
+          <button class="systab" role="tab">Win7 / XP · 32 位</button>
+        </div>
+        <div class="sysbody">
+          <div class="syspanel is-on">
+            <div class="files">
+              <div class="file-row">
+                <svg class="icon icon--14"><use href="icons.svg#i-doc"/></svg>
+                <span class="mono">serial.sys</span>
+                <span class="desc">串口驱动核心</span>
+                <span class="sz">83 KB</span>
+                <button class="btn btn--sm btn--ghost">定位</button>
+              </div>
+              <div class="file-row">
+                <svg class="icon icon--14"><use href="icons.svg#i-doc"/></svg>
+                <span class="mono">serenum.sys</span>
+                <span class="desc">串口枚举驱动</span>
+                <span class="sz">23 KB</span>
+                <button class="btn btn--sm btn--ghost">定位</button>
+              </div>
+            </div>
+            <p class="sysnote">
+              <svg class="icon icon--14"><use href="icons.svg#i-alert"/></svg>
+              <span>替换 <span class="mono">System32\drivers</span> 下的系统文件需要管理员权限，建议先创建系统还原点。</span>
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;padding:0 16px 16px">
+          <button class="btn">
+            <svg class="icon icon--14"><use href="icons.svg#i-folder"/></svg>打开修复目录
+          </button>
+          <button class="btn btn--ghost">复制完整路径</button>
+          <a class="btn btn--ghost" href="log.html" style="margin-left:auto">记录到日志</a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="rail">
+      <section class="card">
+        <div class="card-head">
+          <h2>说明.txt</h2>
+          <span class="card-hint mono">GB18030</span>
+        </div>
+        <div class="readme">
+          <p><b>预安装成功</b>但<b>串口不可用</b>时：</p>
+          <p>那么请手动将 <span class="path">serenum.sys</span> 和 <span class="path">serial.sys</span> 这两个文件，拷贝到
+            <span class="path">C:\Windows\System32\drivers</span> 文件夹下。</p>
+          <div class="split"></div>
+          <p>如果该文件夹下本来就有这两个文件，提示无法替换，那么请先删除这两个原有的文件，再拷贝过去即可，然后再试试。</p>
+          <p>一般就可以解决串口无法安装 / 使用的问题了。</p>
+          <div class="split"></div>
+          <p><b>各系统对应目录</b><br>
+            Win7(XP共用)-32：32 位 Win7 / XP<br>
+            Win7-64：64 位 Win7<br>
+            WIN8&amp;10-64：64 位 Win8 / Win10 / Win11
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>还是不行？</h2></div>
+        <ul class="tips" style="padding:10px 16px 14px;display:grid;gap:10px">
+          <li style="display:flex;gap:8px;font-size:var(--t-11);color:var(--muted);line-height:1.6">
+            <svg class="icon icon--14" style="flex:none;margin-top:1px"><use href="icons.svg#i-info"/></svg>
+            <span>换一个 USB 口（优先主板后置口），避免使用 USB 3.0 集线器。</span>
+          </li>
+          <li style="display:flex;gap:8px;font-size:var(--t-11);color:var(--muted);line-height:1.6">
+            <svg class="icon icon--14" style="flex:none;margin-top:1px"><use href="icons.svg#i-info"/></svg>
+            <span>关闭驱动强制签名后再安装（Win10：按住 Shift 重启 → 疑难解答 → 启动设置）。</span>
+          </li>
+          <li style="display:flex;gap:8px;font-size:var(--t-11);color:var(--muted);line-height:1.6">
+            <svg class="icon icon--14" style="flex:none;margin-top:1px"><use href="icons.svg#i-terminal"/></svg>
+            <span>把运行日志导出给同学，日志里会记录每一步的退出码。</span>
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</c-app-shell>
+</body>
+</html>

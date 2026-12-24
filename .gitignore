@@ -1,0 +1,28 @@
+# Python / 运行时
+__pycache__/
+*.py[cod]
+.pylibs/
+.runtmp/
+.piptmp/
+.shots/
+.workbuddy/
+.dsh-pilot/
+.dsh-vision-toolkit/
+.env
+*.log
+
+# 打包产物（发行版以 GitHub Release 附件形式提供，不进仓库）
+build_temp*/
+dist/
+release/Setup.exe
+release/KeilTool.exe
+
+# 体积大、含第三方安装包的资源目录（README 说明如何自行准备）
+assets/
+legacy/*.exe
+
+# 网盘/传输临时文件与 NSIS 调试残留
+*.part
+*.uploading.cfg
+Thumbs.db
+desktop.ini

@@ -1,0 +1,231 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-states" content="default:全部, error:只看错误, copy:复制提示">
+<title>运行日志 · Keil 装机助手</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .logpage {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    height: calc(100vh - 174px);
+    min-height: 380px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar .spacer { flex: 1; }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    width: 220px;
+    padding: 0 9px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-6);
+    background: var(--surface);
+    font-size: var(--t-12);
+    color: var(--faint);
+  }
+  .search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+  .stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .stat { display: flex; align-items: baseline; gap: 6px; font-size: var(--t-11); color: var(--muted); }
+  .stat b { font-size: var(--t-15); font-weight: 600; color: var(--text); font-family: var(--mono); }
+  .stat b.is-err { color: var(--danger); }
+
+  /* 日志面板 */
+  .logbox {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) 96px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-12);
+    overflow: hidden;
+    min-height: 0;
+    box-shadow: var(--sh-1);
+  }
+  .logbox-head {
+    display: contents;
+  }
+  .logbox-head > * {
+    padding: 0 12px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    font-size: var(--t-11);
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .logbox-head > *:last-child { justify-content: flex-end; }
+
+  .logscroll {
+    grid-column: 1 / -1;
+    overflow: auto;
+    min-height: 0;
+  }
+
+  .lrow {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) 96px;
+    align-items: start;
+    font-size: var(--t-12);
+    line-height: 1.55;
+    border-bottom: 1px solid var(--surface-3);
+    transition: background var(--dur-1) var(--ease);
+  }
+  .lrow:hover { background: var(--surface-2); }
+  .lrow > * { padding: 6px 12px; }
+  .lrow time {
+    font-family: var(--mono);
+    font-size: var(--t-11);
+    color: var(--faint);
+    padding-top: 7px;
+    white-space: nowrap;
+  }
+  .lrow .msg { color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .lrow .msg .mono { font-size: var(--t-11); color: var(--muted); }
+  .lrow .lv {
+    text-align: right;
+    font-size: var(--t-11);
+    font-weight: 600;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .lrow.is-err .msg { color: var(--danger); }
+  .lrow.is-err .lv { color: var(--danger); }
+  .lrow.is-ok .msg { color: #14584a; }
+  .lrow.is-ok .lv { color: var(--ok); }
+  .lrow.is-dim .msg { color: var(--muted); }
+  .lrow.is-tag .msg::before {
+    content: "";
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  .logfoot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: var(--t-11);
+    color: var(--muted);
+  }
+  .logfoot .mono { color: var(--faint); }
+
+  /* 状态 */
+  .st-copy { display: none; }
+  [data-state="copy"] .st-copy { display: inline-flex; }
+  [data-state="copy"] .st-nocopy { display: none; }
+  [data-state="error"] .lrow:not(.is-err) { display: none; }
+  [data-state="error"] .lrow.is-err + .lrow.is-dim { display: none; }
+</style>
+</head>
+<body>
+<c-app-shell active="log">
+  <div class="ph">
+    <div>
+      <h1>运行日志</h1>
+      <p>本次会话共 <span class="mono">11</span> 条 · 保留最近 300 条 · 自动滚动已开启</p>
+    </div>
+    <div class="ph-actions">
+      <button class="btn">
+        <svg class="icon icon--14"><use href="icons.svg#i-copy"/></svg>复制全部
+      </button>
+      <button class="btn">
+        <svg class="icon icon--14"><use href="icons.svg#i-doc"/></svg>导出 .txt
+      </button>
+      <button class="btn btn--ghost">
+        <svg class="icon icon--14"><use href="icons.svg#i-trash"/></svg>清空
+      </button>
+    </div>
+  </div>
+
+  <div class="logpage">
+    <div class="card" style="padding:10px 12px">
+      <div class="toolbar">
+        <div class="seg">
+          <button class="is-on">全部 <span class="mono" style="color:var(--faint)">11</span></button>
+          <button>错误 <span class="mono" style="color:var(--danger)">2</span></button>
+          <button>安装</button>
+          <button>驱动</button>
+        </div>
+        <span style="width:1px;height:18px;background:var(--line)"></span>
+        <div class="search">
+          <svg class="icon icon--14"><use href="icons.svg#i-search"/></svg>
+          <span>搜索路径、退出码…</span>
+        </div>
+        <div class="spacer"></div>
+        <div class="stats">
+          <span class="stat"><b>4:12</b>耗时</span>
+          <span class="stat"><b>2</b>错误</span>
+          <span class="stat"><b>1</b>警告</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="st-copy card" style="padding:10px 12px;border-color:#bfe4d6;background:var(--ok-soft)">
+      <div style="display:flex;align-items:center;gap:8px;font-size:var(--t-12);color:var(--ok)">
+        <svg class="icon icon--14" style="flex:none"><use href="icons.svg#i-check"/></svg>
+        <span style="font-weight:600">已复制 11 条日志到剪贴板</span>
+        <span style="color:#3f6f5f;font-weight:400">可以直接粘贴到聊天窗口发给同学。</span>
+      </div>
+    </div>
+
+    <div class="logbox">
+      <div class="logbox-head">
+        <span>时间</span>
+        <span>事件</span>
+        <span>级别</span>
+      </div>
+      <div class="logscroll">
+        <div class="lrow is-tag"><time>17:52:41</time><div class="msg">安装任务结束，退出码 <span class="mono">0</span> · 用时 4 分 12 秒</div><div class="lv">完成</div></div>
+        <div class="lrow is-ok"><time>17:52:39</time><div class="msg">注册表写入成功 <span class="mono">HKLM\SOFTWARE\Keil\Products\MDK</span></div><div class="lv">信息</div></div>
+        <div class="lrow"><time>17:52:31</time><div class="msg">定位到 <span class="mono">E:\app\Keil\UV4\UV4.exe</span>，版本 V5.24</div><div class="lv">信息</div></div>
+        <div class="lrow is-dim"><time>17:52:18</time><div class="msg">器件支持包 STM32F1xx_DFP 安装完成</div><div class="lv">信息</div></div>
+        
+        <div class="lrow is-err"><time>17:50:22</time><div class="msg">安装 CH340 驱动失败：预安装成功但未注册串口设备，请尝试修复方案</div><div class="lv">错误</div></div>
+        
+        
+        <div class="lrow"><time>17:49:47</time><div class="msg">以管理员权限启动 <span class="mono">assets/Keil/MDK524a.EXE</span></div><div class="lv">信息</div></div>
+        
+        
+        <div class="lrow is-dim"><time>17:49:38</time><div class="msg">读取注册表 <span class="mono">Keil\Products\MDK</span> — 无记录</div><div class="lv">信息</div></div>
+        <div class="lrow is-err"><time>17:48:12</time><div class="msg">环境检测：缺少 Keil MDK 与 CH340 驱动，共 3 项待处理</div><div class="lv">警告</div></div>
+        
+        <div class="lrow is-dim"><time>17:48:02</time><div class="msg">资源包校验通过：4 / 4 个文件完整</div><div class="lv">信息</div></div>
+        
+        <div class="lrow is-dim"><time>17:47:55</time><div class="msg">资源目录 <span class="mono">D:\YANG\Desktop\APK\KeilInstall\assets</span></div><div class="lv">信息</div></div>
+        <div class="lrow is-dim"><time>17:47:54</time><div class="msg">Keil 装机助手 v2.4.0 已就绪</div><div class="lv">信息</div></div>
+      </div>
+      <div class="logfoot" style="grid-column:1/-1">
+        <span class="dot dot--ok"></span>
+        <span>会话进行中</span>
+        <span class="mono">uv4_index.json 已更新</span>
+        <span style="margin-left:auto" class="mono">11 / 300 条</span>
+      </div>
+    </div>
+  </div>
+</c-app-shell>
+</body>
+</html>

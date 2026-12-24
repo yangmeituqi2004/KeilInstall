@@ -1,0 +1,73 @@
+/* Keil 装机助手 · 设计变量
+   Windows 桌面软件 / 专业科技：冷灰蓝、信息密、数字清楚、主色只给主操作 */
+:root {
+  color-scheme: light;
+
+  /* ---- 颜色（按角色） ---- */
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #fafbfd;
+  --surface-3: #eef2f8;
+  --text: #0f172a;
+  --muted: #52627a;
+  --faint: #64748b;
+  --line: #e2e8f0;
+  --line-2: #cfd9e6;
+
+  --primary: #2457f5;
+  --primary-hover: #1b46d6;
+  --primary-soft: #eaf0ff;
+  --primary-ink: #1b3fa8;
+
+  --accent: #0b6f6e;
+  --accent-soft: #e2f4f3;
+
+  --ok: #07654b;
+  --ok-soft: #e2f4ee;
+
+  --warn: #8f5209;
+  --warn-soft: #fcefdd;
+
+  --danger: #b4372a;
+  --danger-soft: #fae8e5;
+
+  /* ---- 字体 ---- */
+  --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI",
+          "PingFang SC", "HarmonyOS Sans SC", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+
+  /* ---- 字号阶梯 ---- */
+  --t-11: 11px;
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-15: 15px;
+  --t-20: 20px;
+
+  /* ---- 间距（4 / 8 的倍数） ---- */
+  --s-4: 4px;
+  --s-6: 6px;
+  --s-8: 8px;
+  --s-10: 10px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-32: 32px;
+
+  /* ---- 形状 ---- */
+  --r-6: 6px;
+  --r-8: 8px;
+  --r-10: 10px;
+  --r-12: 12px;
+  --r-pill: 999px;
+
+  --sh-1: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sh-2: 0 1px 3px rgba(15, 23, 42, 0.08), 0 10px 28px -20px rgba(15, 23, 42, 0.35);
+  --sh-3: 0 20px 52px -28px rgba(15, 23, 42, 0.45);
+
+  /* ---- 动效 ---- */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 300ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}

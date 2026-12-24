@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="desktop windows">
+<meta name="dsh-states" content="default:工具列表, running:已启动, empty:目录为空">
+<title>其他工具 · Keil 装机助手</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .tool-list { padding: 6px 0 8px; }
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    transition: background var(--dur-1) var(--ease);
+  }
+  .tool + .tool { border-top: 1px solid var(--surface-3); }
+  .tool:hover { background: var(--surface-2); }
+  .tool-ico {
+    width: 34px; height: 34px; flex: none;
+    display: grid; place-items: center;
+    border-radius: var(--r-8);
+    background: var(--surface-3);
+    color: var(--muted);
+  }
+  .tool-ico .icon { width: 17px; height: 17px; }
+  .tool-main { flex: 1; min-width: 0; }
+  .tool-main .nm { display: flex; align-items: center; gap: 8px; }
+  .tool-main b { font-size: var(--t-12); font-weight: 600; }
+  .tool-main p { margin-top: 3px; font-size: var(--t-11); color: var(--muted); line-height: 1.55; }
+  .tool-main p .mono { color: var(--faint); }
+  .tool-meta { flex: none; text-align: right; }
+  .tool-meta .sz { display: block; font-size: var(--t-11); color: var(--faint); font-family: var(--mono); }
+  .tool-act { flex: none; display: flex; gap: 6px; }
+
+  .empty-slot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 16px 14px;
+    padding: 14px;
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r-8);
+    font-size: var(--t-11);
+    color: var(--muted);
+  }
+  .empty-slot .icon { color: var(--faint); }
+
+  /* 状态 */
+  .ts-default, .ts-running, .ts-empty { display: block; }
+  [data-state="default"] .ts-running,
+  [data-state="default"] .ts-empty,
+  [data-state="running"] .ts-default,
+  [data-state="running"] .ts-empty,
+  [data-state="empty"] .ts-default,
+  [data-state="empty"] .ts-running { display: none; }
+</style>
+</head>
+<body>
+<c-app-shell active="tools">
+  <div class="ph">
+    <div>
+      <h1>其他工具</h1>
+      <p><span class="mono">assets/Tools</span> 下的附加程序 · 共 <span class="mono">1</span> 个 · 与主流程分开运行</p>
+    </div>
+    <div class="ph-actions">
+      <button class="btn">
+        <svg class="icon icon--14"><use href="icons.svg#i-folder"/></svg>打开目录
+      </button>
+      <button class="btn btn--ghost">
+        <svg class="icon icon--14"><use href="icons.svg#i-refresh"/></svg>重新扫描
+      </button>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="col">
+
+      <section class="card">
+        <div class="card-head">
+          <h2>工具列表</h2>
+          <span class="card-hint">扫描于 17:48:02</span>
+        </div>
+
+        <div class="tool-list">
+          <div class="tool">
+            <span class="tool-ico"><svg class="icon"><use href="icons.svg#i-key"/></svg></span>
+            <div class="tool-main">
+              <div class="nm">
+                <b>keygen_new2032.exe</b>
+                <span class="tag tag--idle"><span class="dot dot--idle"></span>未运行</span>
+                <span class="tag tag--busy ts-running"><span class="dot dot--busy"></span>已启动</span>
+              </div>
+              <p>独立窗口运行，与 Keil 安装流程互不影响 · 退出本工具不会关闭它</p>
+            </div>
+            <div class="tool-meta">
+              <span class="sz">498 KB</span>
+            </div>
+            <div class="tool-act">
+              <button class="btn btn--sm btn--primary">
+                <svg class="icon icon--14"><use href="icons.svg#i-play"/></svg>运行
+              </button>
+              <button class="btn btn--sm btn--ghost">定位</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-slot">
+          <svg class="icon icon--14"><use href="icons.svg#i-info"/></svg>
+          <span>把其他 <span class="mono">.exe</span> 放进 <span class="mono">assets/Tools</span> 后点「重新扫描」，会出现在这个列表里。</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>运行记录</h2>
+          <a class="card-hint" href="log.html" style="color:var(--primary);font-weight:600">查看全部</a>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:16%">时间</th>
+              <th style="width:34%">工具</th>
+              <th style="width:28%">退出码</th>
+              <th style="width:22%">耗时</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">17:46:31</td>
+              <td><span class="mono" style="font-size:var(--t-11)">keygen_new2032.exe</span></td>
+              <td><span class="tag tag--ok"><span class="dot dot--ok"></span>0</span></td>
+              <td class="num">2 分 14 秒</td>
+            </tr>
+            <tr>
+              <td class="num">15:02:08</td>
+              <td><span class="mono" style="font-size:var(--t-11)">keygen_new2032.exe</span></td>
+              <td><span class="tag tag--ok"><span class="dot dot--ok"></span>0</span></td>
+              <td class="num">48 秒</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+    </div>
+
+    <aside class="rail">
+      <section class="card">
+        <div class="card-head"><h2>这个目录是什么</h2></div>
+        <div class="readme">
+          <p>安装流程只用 <b>Keil</b>、<b>CH340</b> 两个官方安装包，其余程序都放在
+            <span class="path">assets/Tools</span>。</p>
+          <p>这里的工具由你自己决定是否运行，本工具只负责启动和记录退出码，不读取它们内部的内容。</p>
+          <div class="split"></div>
+          <p><b>当前目录</b><br><span class="path">D:\YANG\Desktop\APK\KeilInstall\assets\Tools</span></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>目录内容</h2>
+          <span class="card-hint">1 个文件</span>
+        </div>
+        <div class="pack-rows">
+          <div class="pack-row">
+            <svg class="icon icon--14"><use href="icons.svg#i-check"/></svg>
+            <div class="nm">keygen_new2032.exe<span>498 KB · 2023-08-14</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>注意</h2></div>
+        <ul class="tips">
+          <li>
+            <svg class="icon icon--14"><use href="icons.svg#i-shield"/></svg>
+            <span>运行外部程序时若被杀软拦截，需要你在拦截提示里自行放行。</span>
+          </li>
+          <li>
+            <svg class="icon icon--14"><use href="icons.svg#i-clock"/></svg>
+            <span>工具以普通权限启动，不会跟随主流程一起提权。</span>
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</c-app-shell>
+</body>
+</html>
