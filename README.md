@@ -11,6 +11,22 @@
 到 [Releases](../../releases/latest) 下载 `Setup.exe`（约 1.9 GB，含全部安装包与工具资料），
 双击按向导安装即可，安装完会从开始菜单 / 桌面启动 KeilInstaller。
 
+也可以只下载绿色版 `KeilTool.exe`（46 MB）：PyInstaller 单文件，
+单独放进任意空目录都能启动界面，但它不含 `assets/` 里的安装包、驱动、工具与文档，
+相关按钮会因找不到资源而禁用或提示原因；放到已备好 `assets/` 的目录（同目录或上一级）即可用完整功能。
+
+## 自行准备资源
+
+仓库已附带 `assets/` 下的 `CH340/`、`Tools/`、`Documents/`、`Packs/` 与图标（约 83 MB）。
+只有 `assets/Keil/` 里的两个 Keil 官方安装包（MDK524a.EXE 778 MB、c51v960a.exe 94 MB）
+因体积超过 GitHub 单文件 100 MB 上限未入库，请自行放入：
+
+```
+assets/Keil/
+  MDK524a.EXE                               # Keil MDK 官方安装包
+  c51v960a.exe                              # C51 编译器
+```
+
 直接从 [Releases](../../releases/latest) 下载 `Setup.exe`，里面已包含全部资源。
 
 程序只调用官方安装程序，不改注册表、不写系统服务，所有需要提权的操作都会弹 UAC 让你确认。
